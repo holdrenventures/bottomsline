@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AFTER_CHRISTMAS_CUTOFF_BANNER, BLACK_FRIDAY_BANNER, BLACK_FRIDAY_END, BLACK_FRIDAY_START, CHRISTMAS_BANNER, CHRISTMAS_DELIVERY_END, PROMO_BANNER, THANKSGIVING_DELIVERY_CUTOFF, isBlackFridayPromo, isChristmasDeliveryWindow, isTeeBundleActive, promoBanner, publicThanksgivingCopy } from './promo.ts';
+import { AFTER_CHRISTMAS_CUTOFF_BANNER, BLACK_FRIDAY_BANNER, BLACK_FRIDAY_END, CYBER_END, BLACK_FRIDAY_START, CHRISTMAS_BANNER, CHRISTMAS_DELIVERY_END, PROMO_BANNER, THANKSGIVING_DELIVERY_CUTOFF, isBlackFridayPromo, isChristmasDeliveryWindow, isTeeBundleActive, promoBanner, publicThanksgivingCopy } from './promo.ts';
 
 test('Black Friday copy starts and ends at the Central time boundaries', () => {
   assert.equal(isBlackFridayPromo(BLACK_FRIDAY_START - 1), false);
@@ -8,7 +8,8 @@ test('Black Friday copy starts and ends at the Central time boundaries', () => {
   assert.equal(isBlackFridayPromo(BLACK_FRIDAY_END - 1), true);
   assert.equal(isBlackFridayPromo(BLACK_FRIDAY_END), false);
   assert.equal(promoBanner(BLACK_FRIDAY_START), BLACK_FRIDAY_BANNER);
-  assert.equal(promoBanner(BLACK_FRIDAY_END), CHRISTMAS_BANNER);
+  assert.equal(promoBanner(BLACK_FRIDAY_END), "Cyber Monday: 20% off everything · Today only");
+  assert.equal(promoBanner(CYBER_END), CHRISTMAS_BANNER);
   assert.equal(promoBanner(BLACK_FRIDAY_START - 1), PROMO_BANNER);
   assert.equal(isTeeBundleActive(BLACK_FRIDAY_START - 1), false);
   assert.equal(isTeeBundleActive(BLACK_FRIDAY_START), true);
@@ -17,7 +18,7 @@ test('Black Friday copy starts and ends at the Central time boundaries', () => {
 });
 
 test('Christmas delivery language ends at midnight Central on Dec 17', () => {
-  assert.equal(isChristmasDeliveryWindow(BLACK_FRIDAY_END), true);
+  assert.equal(isChristmasDeliveryWindow(CYBER_END), true);
   assert.equal(isChristmasDeliveryWindow(CHRISTMAS_DELIVERY_END - 1), true);
   assert.equal(isChristmasDeliveryWindow(CHRISTMAS_DELIVERY_END), false);
   assert.equal(promoBanner(CHRISTMAS_DELIVERY_END - 1), CHRISTMAS_BANNER);

@@ -3,7 +3,8 @@
   "name": "bottomsline",
   "compatibility_date": "2026-05-15",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "vinext/server/app-router-entry",
+  "main": "./worker.ts",
+  "triggers": { "crons": ["*/10 15-23 * * *"] },
   "preview_urls": true,
   "assets": {
     "not_found_handling": "none"

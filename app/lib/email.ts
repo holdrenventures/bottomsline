@@ -17,6 +17,7 @@ export type SendEmailInput = {
   subject: string;
   html: string;
   text?: string;
+  idempotencyKey?: string;
   replyTo?: string;
   tags?: Array<{ name: string; value: string }>;
 };
@@ -54,6 +55,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
+        ...(input.idempotencyKey ? { 'Idempotency-Key': input.idempotencyKey } : {}),
       },
       body: JSON.stringify(body),
     });

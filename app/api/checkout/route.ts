@@ -172,7 +172,8 @@ export async function POST(request: Request) {
       const origin = checkoutOrigin(request);
       // One single-use coupon per session carries the server-computed discount,
       // since Checkout accepts only one discount and we pick the best deal ourselves.
-      const coupon = pricing.discountCents > 0
+      const birthday = pricing.appliedOffers.find(offer => offer.source === 'birthday');
+      const coupon = birthday ? { id: birthday.code } : pricing.discountCents > 0
         ? await stripe.coupons.create({
           amount_off: pricing.discountCents,
           currency,
@@ -280,6 +281,15 @@ export async function POST(request: Request) {
           stripe_price_id: price.id,
         };
       }
+      const stripeDiscount = lineItems.data.reduce((sum, item) => sum + item.amount_discount, 0);
+      if (stripeDiscount !== pricing.discountCents) {
+        throw new Error('Stripe discount differs from the quoted savings.');
+      }
+      if (pricing.breakdown.some(entry => entry.label === 'Cyber Monday · 20% off') &&
+          lineItems.data.some(item => Math.abs(item.amount_discount - item.amount_subtotal * 0.20) > 1)) {
+        throw new Error('Stripe allocated an unexpected Cyber Monday line discount.');
+      }
+
       if (snapshots.some((snapshot) => !snapshot)) {
         throw new Error('Stripe did not return every authoritative catalog line.');
       }

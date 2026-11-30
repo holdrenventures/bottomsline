@@ -1,4 +1,5 @@
 import 'server-only';
+import { stripeClient } from './stripe';
 import { normalizePromoCode, WELCOME_PERCENT, type DiscountOffer } from './pricing';
 import { supabaseAdmin } from './supabase-admin';
 
@@ -26,6 +27,13 @@ export async function resolveDiscountCodes(rawCodes: unknown): Promise<DiscountO
   }
 
   return Promise.all(codes.map(async (code): Promise<DiscountOffer> => {
+    if (code?.startsWith('BDAY-')) {
+      const issued = await supabaseAdmin('birthday_offers?select=code&code=eq.' + code + '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()));
+      if (issued.length && (await stripeClient().coupons.retrieve(code)).valid) {
+        return {code, name: 'Birthday · 15% off', kind: 'percent', value: 15, combinable: false, source: 'birthday'};
+      }
+      throw new InvalidDiscountCodeError('That birthday code is invalid, expired, or already used.');
+    }
     const rows = await supabaseAdmin(
       `discounts?select=id,code,name,kind,value,active,combinable&code=eq.${encodeURIComponent(code!)}&limit=1`,
     ) as DiscountRow[];

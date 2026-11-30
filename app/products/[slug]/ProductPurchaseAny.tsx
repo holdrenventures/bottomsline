@@ -199,7 +199,7 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
             : `Add to bag — $${selectedPrice.toFixed(2)}`} <span aria-hidden="true">↗</span>
         </button>
       </div>
-      {isBlackFridayPromo(now) && BUNDLE_STYLES.includes(style ?? '') && <p className="purchase-bundle">Black Friday: any 3 tees for $65, shipped free. Through Cyber Monday.</p>}
+      {isBlackFridayPromo(now) && BUNDLE_STYLES.includes(style ?? '') && <p className="purchase-bundle">Black Friday: any 3 tees for $65, shipped free. Through Sunday.</p>}
       <p className={`purchase-note ${added ? 'purchase-note--success' : ''}`} role="status">
         {added
           ? 'Excellent judgment. It’s in the bag.'

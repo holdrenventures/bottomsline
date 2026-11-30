@@ -1,6 +1,6 @@
 // Promo + shipping rules shared by the bag preview and the checkout Worker.
 // The Worker recomputes everything from catalog prices; the bag only previews.
-import { isTeeBundleActive } from './promo.ts';
+import { isCyberMonday, isTeeBundleActive } from './promo.ts';
 
 export const BUNDLE_SIZE = 3;
 export const BUNDLE_PRICE_CENTS = 6500;
@@ -20,7 +20,7 @@ export type DiscountOffer = {
   kind: 'percent' | 'fixed';
   value: number; // Percent as a whole number, or fixed amount in cents.
   combinable: boolean;
-  source: 'managed' | 'welcome';
+  source: 'managed' | 'welcome' | 'birthday';
 };
 
 export type DiscountBreakdown = { label: string; cents: number; code: string | null };
@@ -97,6 +97,21 @@ function offerSavings(offer: DiscountOffer, remainingCents: number) {
 export function quoteWithOffers(lines: PricedLine[], offers: DiscountOffer[], now = Date.now()): ManagedQuote {
   const subtotalCents = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
   const bundle = isTeeBundleActive(now) ? bundleDiscountCents(lines) : 0;
+  if (isCyberMonday(now)) {
+    const automatic = Math.round(subtotalCents * 0.20);
+    const best = offers.map(offer => ({ offer, cents: offerSavings(offer, subtotalCents) }))
+      .sort((a, b) => b.cents - a.cents)[0];
+    const winner = best && best.cents > automatic ? best.offer : null;
+    const discountCents = winner ? best.cents : automatic;
+    const shipping = shippingCents(lines, subtotalCents - discountCents);
+    return {
+      subtotalCents, discountCents, shippingCents: shipping, bundleApplied: false,
+      totalCents: subtotalCents - discountCents + shipping,
+      breakdown: discountCents ? [{ label: winner?.name ?? 'Cyber Monday · 20% off', code: winner?.code ?? null, cents: discountCents }] : [],
+      appliedOffers: winner ? [winner] : [],
+      skippedCodes: offers.filter(offer => offer !== winner).map(offer => offer.code),
+    };
+  }
   const stackable = offers.filter((offer) => offer.combinable).sort((a, b) => a.code.localeCompare(b.code));
   const stackedBreakdown: DiscountBreakdown[] = bundle > 0
     ? [{ label: `${BUNDLE_SIZE} tees for $${BUNDLE_PRICE_CENTS / 100}`, cents: bundle, code: null }]

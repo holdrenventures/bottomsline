@@ -30,13 +30,19 @@ function siteOrigin(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const input = await request.json() as { email?: unknown; source?: unknown };
+    const input = await request.json() as { email?: unknown; source?: unknown; birth_month?: number; birth_day?: number };
     const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
     if (!emailPattern.test(email) || email.length > 254) {
       return Response.json({ error: 'That email doesn’t look right.' }, { status: 400 });
     }
     const source = typeof input.source === 'string' ? input.source.slice(0, 40) : null;
 
+    const { birth_month, birth_day } = input;
+    const hasBirthday = birth_month != null || birth_day != null;
+    if (hasBirthday && !(typeof birth_month === 'number' && Number.isInteger(birth_month) && birth_month >= 1 && birth_month <= 12 &&
+        typeof birth_day === 'number' && Number.isInteger(birth_day) && birth_day >= 1 && birth_day <= new Date(Date.UTC(2000, birth_month, 0)).getUTCDate())) {
+      return Response.json({ error: 'Choose a valid birthday month and day, or leave both blank.' }, {status: 400});
+    }
     const inserted = await supabaseAdmin('email_signups?on_conflict=email', {
       method: 'POST',
       headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
@@ -50,7 +56,7 @@ export async function POST(request: Request) {
     await supabaseAdmin('newsletter_subscribers?on_conflict=email', {
       method: 'POST',
       headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
-      body: JSON.stringify({ email, source: source || 'homepage' }),
+      body: JSON.stringify({ email, source: source || 'homepage', ...(hasBirthday ? { birth_month, birth_day } : {}) }),
     });
 
     // Same response either way, so the form can't be used to probe who's on the list.

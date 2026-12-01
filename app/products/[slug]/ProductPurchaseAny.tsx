@@ -54,8 +54,8 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
     () => displayColors.filter((color) => styleName(color) === style),
     [displayColors, style],
   );
-  const [colorId, setColorId] = useState<string | null>(colorsForStyle[0]?.id ?? null);
   const customHat = product.slug === CUSTOM_HAT_SLUG;
+  const [colorId, setColorId] = useState<string | null>(customHat ? null : colorsForStyle[0]?.id ?? null);
   const [areaCode, setAreaCode] = useState('');
   const [flag, setFlag] = useState('');
   const [size, setSize] = useState<string | null>(customHat ? sellableVariants[0]?.size ?? null : null);
@@ -155,7 +155,7 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
       {colorsForStyle.length > 0 && (
         <fieldset className="color-selector">
           <legend><span>Choose a color</span><span className="color-selector__count">{colorsForStyle.length}</span></legend>
-          <div className="color-selector__grid">
+          <div className={customHat ? "color-selector__grid hat-blank-grid" : "color-selector__grid"}>
             {colorsForStyle.map((color) => (
               <button
                 key={color.id}

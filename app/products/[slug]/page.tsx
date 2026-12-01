@@ -1,3 +1,4 @@
+import { CUSTOM_HAT_SLUG } from '../../lib/custom-hat';
 import ProductDetailGallery from '../ProductDetailGallery';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -46,7 +47,7 @@ export default async function ProductPage({ params }: PageProps) {
           <span>{eyebrow} / {product.slug}</span>
         </div>
 
-        <ProductHeroProvider initialImage={defaultHeroImage(product)} initialAlt={product.name}>
+        <ProductHeroProvider initialImage={slug === CUSTOM_HAT_SLUG ? product.catalogImage : defaultHeroImage(product)} initialAlt={product.name}>
         <section className="product-detail shell">
           <div className="product-detail__visual" data-ghost={nameParts[0]?.toUpperCase() || 'BOTTOMS'}>
             <div className="product-detail__line" aria-hidden="true"><Clothespin /></div>

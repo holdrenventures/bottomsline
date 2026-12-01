@@ -1,6 +1,8 @@
 export type CartItem = {
   productId: string;
   variantId: string | null;
+  areaCode?: string;
+  flag?: string;
   sku: string | null;
   slug: string;
   name: string;
@@ -54,6 +56,7 @@ export function addCartItem(nextItem: CartItem) {
   const existing = cart.find((item) =>
     item.productId === nextItem.productId
     && (item.variantId ?? null) === (nextItem.variantId ?? null)
+    && item.areaCode === nextItem.areaCode && item.flag === nextItem.flag
     && item.size === nextItem.size
     && (item.colorId ?? null) === (nextItem.colorId ?? null)
     && (item.style ?? null) === (nextItem.style ?? null)

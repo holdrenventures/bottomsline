@@ -1,3 +1,4 @@
+import { CUSTOM_HAT_SLUG, flagOptions, validAreaCode } from '../../lib/custom-hat';
 import type Stripe from 'stripe';
 import { quoteWithOffers } from '../../lib/pricing';
 import { InvalidDiscountCodeError, resolveDiscountCodes } from '../../lib/discounts-server';
@@ -11,6 +12,7 @@ type CheckoutInput = {
   items?: Array<{
     productId?: string;
     variantId?: string | null;
+    areaCode?: string; flag?: string;
     colorId?: string | null;
     quantity?: number;
   }>;
@@ -84,6 +86,7 @@ export async function POST(request: Request) {
     const selections = input.items.map((item) => ({
       productId: item.productId?.trim() ?? '',
       variantId: item.variantId?.trim() ?? '',
+      areaCode: item.areaCode, flag: item.flag,
       colorId: item.colorId?.trim() || null,
       quantity: Number(item.quantity),
     }));
@@ -134,6 +137,12 @@ export async function POST(request: Request) {
         throw new Error(`The selected style for ${product.name} is no longer available.`);
       }
 
+      if (product.slug === CUSTOM_HAT_SLUG) {
+        if (!color || !validAreaCode(selection.areaCode) || !flagOptions.some(flag => flag === selection.flag)) {
+          throw new Error('Invalid custom hat selection. Choose a color, flag, and three-digit area code.');
+        }
+        return { selection, variant, color, product: {...product, name: `${product.name} · ${selection.areaCode} · ${selection.flag}`} };
+      }
       return { selection, product, variant, color };
     });
 

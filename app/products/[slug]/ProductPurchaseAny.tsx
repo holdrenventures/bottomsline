@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { CatalogColor, CatalogProduct } from '../../data/products';
+import { CUSTOM_HAT_SLUG, flagOptions, validAreaCode } from '../../lib/custom-hat';
 import { addCartItem } from '../../lib/cart';
 import { trackMeta } from '../../lib/meta-pixel';
 import { SHIPS_IN_BUSINESS_DAYS } from '../../lib/promo';
@@ -54,7 +55,10 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
     [displayColors, style],
   );
   const [colorId, setColorId] = useState<string | null>(colorsForStyle[0]?.id ?? null);
-  const [size, setSize] = useState<string | null>(null);
+  const customHat = product.slug === CUSTOM_HAT_SLUG;
+  const [areaCode, setAreaCode] = useState('');
+  const [flag, setFlag] = useState('');
+  const [size, setSize] = useState<string | null>(customHat ? sellableVariants[0]?.size ?? null : null);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -81,7 +85,7 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
     [sellableVariants, size, style],
   );
   const selectionReady = Boolean(
-    size
+    size && (!customHat || (validAreaCode(areaCode) && flag && selectedColor))
     && (!hasConfiguredVariants || selectedVariant)
     && (!displayColors.length || selectedColor),
   );
@@ -98,7 +102,8 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
       variantId: selectedVariant?.id ?? null,
       sku: selectedVariant?.sku ?? composedSku,
       slug: product.slug,
-      name: product.name,
+      name: customHat ? `${product.name} · ${areaCode} · ${flag}` : product.name,
+      ...(customHat ? {areaCode, flag} : {}),
       unitPrice: selectedVariant?.price ?? product.price,
       size,
       quantity,
@@ -169,6 +174,14 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
         </fieldset>
       )}
 
+      {customHat && <fieldset className="style-selector">
+        <legend>Customize your embroidery</legend>
+        <label>Flag pattern <select value={flag} onChange={e => {setFlag(e.target.value); setAdded(false);}}>
+          <option value="">Choose a flag</option>{flagOptions.map(option => <option key={option}>{option}</option>)}
+        </select></label>
+        <label>Three-digit area code <input type="text" inputMode="numeric" maxLength={3} pattern="[0-9]{3}" value={areaCode}
+          placeholder="615" onChange={e => {setAreaCode(e.target.value.replace(/[^0-9]/g, '')); setAdded(false);}} /></label>
+      </fieldset>}
       <fieldset className="size-selector">
         <legend><span>Choose a size</span><ProductGuide selectedStyle={style} availableStyles={styles} externalGuideUrl={product.sizeGuideUrl} /></legend>
         <div>

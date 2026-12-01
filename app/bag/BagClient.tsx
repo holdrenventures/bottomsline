@@ -96,6 +96,7 @@ export default function BagClient() {
           items: items.map((item) => ({
             productId: item.productId,
             variantId: item.variantId,
+            areaCode: item.areaCode, flag: item.flag,
             colorId: item.colorId ?? null,
             quantity: item.quantity,
           })),

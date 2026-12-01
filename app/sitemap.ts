@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await getCatalogProducts();
   const catalogUpdated = latestSitemapDate(products.map((product) => product.updatedAt));
 
+  // /privacy is a short newsletter note marked noindex, so it stays off this list.
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: canonicalUrl('/'), changeFrequency: 'weekly', priority: 1 },
     { url: canonicalUrl('/shop'), ...(catalogUpdated ? { lastModified: catalogUpdated } : {}), changeFrequency: 'daily', priority: 0.9 },

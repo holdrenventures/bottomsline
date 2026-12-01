@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import manifest from './cloudinary-image-manifest.json' with { type: 'json' };
 import delivery from './delivery-image-manifest.json' with { type: 'json' };
 import { existsSync } from 'node:fs';
+import { imageAttrs } from './delivery-images.ts';
 import { storefrontImage, STOREFRONT_IMAGE_BASE } from './storefront-images.ts';
 
 const rewrite = manifest.rewrite as Record<string, string>;
@@ -46,6 +47,28 @@ describe('storefront image archive', () => {
     assert.ok(editor);
     assert.match(storefrontImage(editor) ?? '', /^\/opt\/[a-f0-9]+\.webp$/);
     assert.equal(storefrontImage(editor)?.includes('.png'), false);
+  });
+
+  it('supplies width and height for known storefront images', () => {
+    const holiday = imageAttrs('/holiday-mockups/ho-ho-hole/black.png');
+    const record = (delivery.images as Record<string, { width: number; height: number }>)['/holiday-mockups/ho-ho-hole/black.png'];
+    assert.equal(holiday.width, record.width);
+    assert.equal(holiday.height, record.height);
+    assert.equal('srcSet' in holiday, false);
+    assert.equal('sizes' in holiday, false);
+    assert.deepEqual(imageAttrs('/custom-work/two-hits-custom.jpg'), { width: 1000, height: 750 });
+    assert.deepEqual(imageAttrs('https://bottomslineclothing.com/custom-work/pink-family.jpg'), { width: 960, height: 1280 });
+  });
+
+  it('ships a favicon.ico built from the brand icon', () => {
+    const ico = readFileSync(new URL('../../public/favicon.ico', import.meta.url));
+    const png = readFileSync(new URL('../../public/favicon.png', import.meta.url));
+    assert.equal(ico.readUInt16LE(0), 0);
+    assert.equal(ico.readUInt16LE(2), 1);
+    assert.equal(ico.readUInt16LE(4), 1);
+    assert.equal(ico.readUInt8(0 + 6), 64);
+    assert.equal(ico.readUInt8(1 + 6), 64);
+    assert.equal(ico.subarray(22).equals(png), true);
   });
 
   it('does not invent an archive for a Cloudinary URL outside the manifest', () => {

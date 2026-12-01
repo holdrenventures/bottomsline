@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CART_UPDATED_EVENT, clearCart, readCart, removeCartItem, updateCartItem, type CartItem } from '../lib/cart';
+import { imageAttrs } from '../lib/delivery-images';
 import { storefrontImage } from '../lib/storefront-images';
 import { trackMeta } from '../lib/meta-pixel';
 import { BUNDLE_SIZE, BUNDLE_STYLES, FREE_SHIPPING_MIN_CENTS, normalizePromoCode, quoteWithOffers, type DiscountOffer } from '../lib/pricing';
@@ -152,7 +153,7 @@ export default function BagClient() {
           <article className="bag-item" key={`${item.productId}-${item.variantId}-${item.colorId}-${item.size}-${index}`}>
             <a className="bag-item__visual" href={`/products/${item.slug}`} aria-label={`View ${item.name}`}>
               {mockup
-                ? <img src={mockup} alt="" />
+                ? <img src={mockup} alt="" {...imageAttrs(mockup)} />
                 : <span>{item.name.split(/\s+/).slice(0, 3).join('\n')}</span>}
             </a>
             <div className="bag-item__copy">

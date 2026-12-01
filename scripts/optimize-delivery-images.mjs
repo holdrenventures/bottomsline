@@ -137,8 +137,25 @@ await pool([...remote], 6, async (url) => {
 });
 
 const iconSvg = readFileSync(join(root, 'public/favicon.svg'));
-await sharp(iconSvg).resize(64, 64).png().toFile(join(root, 'public/favicon.png'));
+const faviconPng = await sharp(iconSvg).resize(64, 64).png().toBuffer();
+writeFileSync(join(root, 'public/favicon.png'), faviconPng);
+writeFileSync(join(root, 'public/favicon.ico'), pngToIco(faviconPng, 64, 64));
 await sharp(iconSvg).resize(180, 180).png().toFile(join(root, 'public/apple-touch-icon.png'));
+
+function pngToIco(png, width, height) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(1, 4);
+  const entry = Buffer.alloc(16);
+  entry.writeUInt8(width >= 256 ? 0 : width, 0);
+  entry.writeUInt8(height >= 256 ? 0 : height, 1);
+  entry.writeUInt16LE(1, 4);
+  entry.writeUInt16LE(32, 6);
+  entry.writeUInt32LE(png.length, 8);
+  entry.writeUInt32LE(22, 12);
+  return Buffer.concat([header, entry, png]);
+}
 
 const webpUrls = new Set();
 if (html) {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { collectionPath } from './collections.ts';
 import { imageDimensions } from './delivery-images.ts';
 import { FREE_SHIPPING_MIN_CENTS } from './pricing.ts';
 import { SHIPS_IN_BUSINESS_DAYS, SIZE_SWAP_DAYS } from './promo.ts';
@@ -12,12 +13,12 @@ export const DESCRIPTION_MIN = 120;
 export const DESCRIPTION_MAX = 158;
 
 export const HOME_TITLE = 'Bottom’s Line — Queer Pride Apparel, Nashville';
-export const HOME_DESCRIPTION = 'Cheeky queer and gay pride apparel from Nashville. LGBTQ tees, tanks, and sweatshirts for people who’d rather be honest than boring. Skip the small talk.';
+export const HOME_DESCRIPTION = 'Cheeky queer and gay pride apparel from Nashville. LGBTQ tees, tanks, hats, and sweatshirts for people who’d rather be honest than boring.';
 
 export const SHOP_TITLE = 'Shop Queer & LGBTQ Apparel — Bottom’s Line';
 export const SHOP_DESCRIPTION = 'Shop gay, queer, and pride apparel from Nashville. LGBTQ tees, tanks, and sweatshirts for people who’d rather be honest than boring.';
 
-export const CUSTOM_TITLE = 'Custom Shirts — Bottom’s Line Clothing';
+export const CUSTOM_TITLE = 'Custom Pride Shirts — Nashville | Bottom’s Line';
 export const CUSTOM_DESCRIPTION = 'Customize a Bottom’s Line design or start from scratch. Team, crew, and group shirt orders are welcome, and I’ll be in touch.';
 
 export const CUT_TITLE = 'How to Cut a T-Shirt: DIY Muscle Tee, Tank & Crop Top Guide';
@@ -28,6 +29,9 @@ export const BAG_DESCRIPTION = 'The shirts you were bold enough to choose are in
 
 export const CHECKOUT_TITLE = 'Order Received — Bottom’s Line Clothing';
 export const CHECKOUT_DESCRIPTION = 'Your Bottom’s Line order page. Payment confirmation shows here after checkout, and the paper trail arrives in your inbox.';
+
+export const PRIVACY_TITLE = 'Newsletter Privacy — Bottom’s Line Clothing';
+export const PRIVACY_DESCRIPTION = 'We use your optional birthday only to send a birthday offer. This page is not a full privacy policy.';
 
 export type SeoVariant = {
   sku: string;
@@ -137,6 +141,7 @@ export function pageMetadata(input: {
   index?: boolean;
   image?: string | null;
   imageAlt?: string;
+  openGraphType?: 'website' | 'product';
 }): Metadata {
   const index = input.index !== false;
   const url = canonicalUrl(input.path);
@@ -151,14 +156,16 @@ export function pageMetadata(input: {
     alternates: { canonical: url },
     robots: { index, follow: true },
     openGraph: {
-      type: 'website',
+      // Vinext writes this string out as property="og:type". Product pages
+      // use "product" and do not add review or rating tags.
+      type: input.openGraphType ?? 'website',
       url,
       siteName: SITE_NAME,
       title: input.title,
       description: input.description,
       locale: 'en_US',
       images: [image],
-    },
+    } as Metadata['openGraph'],
     twitter: {
       card: 'summary_large_image',
       title: input.title,
@@ -295,8 +302,22 @@ export function productStructuredData(product: ProductSeoSource) {
   };
 }
 
+// Document titles stay at 60 characters or under. The product H1 keeps the full name.
+// Keyed by slug so another long title can be shortened in this one map.
+const PRODUCT_TITLE_OVERRIDES: Record<string, string> = {
+  'trans-rights-are-human-rights-trucker-hat': 'Trans Rights Trucker Hat — Bottom’s Line',
+  'draco-malfoy-the-toxic-twink-of-hogwarts': 'Toxic Twink Draco Tee — Bottom’s Line Clothing',
+  'hung-holiday-sweatshirt': 'Hung Holiday Sweatshirt — Bottom’s Line',
+  bare: 'BARE Graphic Tee — Bottom’s Line Clothing',
+  vers: 'Vers Graphic Tee — Bottom’s Line Clothing',
+};
+
+export function productDocumentTitle(product: Pick<ProductSeoSource, 'name' | 'slug'>) {
+  return PRODUCT_TITLE_OVERRIDES[product.slug] ?? `${product.name} — ${SITE_NAME}`;
+}
+
 export function productPageMetadata(product: ProductSeoSource, priceLabel: string, index = true): Metadata {
-  const title = `${product.name} — ${SITE_NAME}`;
+  const title = productDocumentTitle(product);
   const description = productMetaDescription(product, priceLabel);
   const image = product.colors?.find((color) => color.active && color.mockupUrl)?.mockupUrl ?? product.catalogImage;
   return pageMetadata({
@@ -306,7 +327,72 @@ export function productPageMetadata(product: ProductSeoSource, priceLabel: strin
     index: index && product.active && !product.draft,
     image,
     imageAlt: product.name,
+    openGraphType: 'product',
   });
+}
+
+export type BreadcrumbItem = { name: string; path: string };
+
+export function breadcrumbStructuredData(items: BreadcrumbItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: canonicalUrl(item.path),
+    })),
+  };
+}
+
+export function productBreadcrumbItems(product: Pick<ProductSeoSource, 'name' | 'slug' | 'collection'>): BreadcrumbItem[] {
+  const items: BreadcrumbItem[] = [
+    { name: 'Home', path: '/' },
+    { name: 'Shop', path: '/shop' },
+  ];
+  if (product.collection && product.collection !== 'All') {
+    items.push({ name: product.collection, path: collectionPath(product.collection) });
+  }
+  items.push({ name: product.name, path: `/products/${product.slug}` });
+  return items;
+}
+
+export function collectionBreadcrumbItems(name: string, path: string): BreadcrumbItem[] {
+  return [
+    { name: 'Home', path: '/' },
+    { name: 'Shop', path: '/shop' },
+    { name, path },
+  ];
+}
+
+export function customShirtsStructuredData() {
+  const url = canonicalUrl('/custom-shirts');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: CUSTOM_TITLE,
+        description: CUSTOM_DESCRIPTION,
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        about: { '@id': `${url}#service` },
+        inLanguage: 'en-US',
+      },
+      {
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: 'Custom pride shirts',
+        serviceType: 'Custom apparel',
+        description: CUSTOM_DESCRIPTION,
+        url,
+        provider: { '@id': `${SITE_ORIGIN}/#organization` },
+        areaServed: { '@type': 'City', name: 'Nashville' },
+      },
+    ],
+  };
 }
 
 export function homeStructuredData() {

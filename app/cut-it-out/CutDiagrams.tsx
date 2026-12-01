@@ -32,8 +32,7 @@ function DimensionRight({ y1, y2, label }: { y1: number; y2: number; label: stri
 export function MuscleDiagram() {
   const MUSCLE_BODY = `${NECK} L230,48 Q224,98 218,130 L216,320 L84,320 L82,130 Q76,98 70,48 Z`;
   return (
-    <svg viewBox="0 0 320 340" className="cut-diagram" role="img" aria-labelledby="cd-muscle-title cd-muscle-desc">
-      <title id="cd-muscle-title">Muscle tee cut diagram</title>
+    <svg viewBox="0 0 320 340" className="cut-diagram" role="img" aria-label="Muscle tee cut diagram" aria-describedby="cd-muscle-desc">
       <desc id="cd-muscle-desc">
         Original t-shirt outline in ghost dashes, resulting muscle tee outline in solid stroke.
         Dashed accent lines mark where the scissors follow the sleeve seams from shoulder to armpit.
@@ -58,8 +57,7 @@ export function DropArmDiagram({ depth = 4 }: { depth?: number }) {
     `${NECK} L208,38.8 C202,78 203,${dropY - 6} 217,${dropY} L216,320 L84,320 L83,${dropY}` +
     ` C97,${dropY - 6} 98,78 92,38.8 Z`;
   return (
-    <svg viewBox="0 0 320 340" className="cut-diagram" role="img" aria-labelledby="cd-drop-title cd-drop-desc">
-      <title id="cd-drop-title">Drop-arm tank cut diagram</title>
+    <svg viewBox="0 0 320 340" className="cut-diagram" role="img" aria-label="Drop-arm tank cut diagram" aria-describedby="cd-drop-desc">
       <desc id="cd-drop-desc">
         Original t-shirt in ghost dashes, drop-arm tank silhouette in solid stroke. A dashed accent
         J-curve shows the scissors path from the shoulder strap down to the depth mark on the side
@@ -83,8 +81,7 @@ export function CropDiagram({ hem = 8 }: { hem?: number }) {
   const CROP_BODY =
     `${NECK} L230,48 L274,122 L248,142 L218,130 L217,${cropY} L83,${cropY} L82,130 L52,142 L26,122 L70,48 Z`;
   return (
-    <svg viewBox="0 0 320 340" className="cut-diagram" role="img" aria-labelledby="cd-crop-title cd-crop-desc">
-      <title id="cd-crop-title">Crop top cut diagram</title>
+    <svg viewBox="0 0 320 340" className="cut-diagram" role="img" aria-label="Crop top cut diagram" aria-describedby="cd-crop-desc">
       <desc id="cd-crop-desc">
         Original t-shirt in ghost dashes, cropped tee silhouette in solid stroke. A dashed accent
         horizontal line shows the straight scissors path across the front at {hem} inches below the

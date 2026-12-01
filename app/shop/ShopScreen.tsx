@@ -3,7 +3,7 @@ import SiteHeader from '../SiteHeader';
 import { collectionPath, getCatalogProducts, productsInCollection, toShopCard, type CatalogCollection } from '../data/products';
 import { collectionBySlug, collectionCopy } from '../lib/collections';
 import { JsonLd } from '../lib/JsonLd';
-import { SHOP_DESCRIPTION, SHOP_TITLE, collectionStructuredData, pageMetadata } from '../lib/seo';
+import { SHOP_DESCRIPTION, SHOP_TITLE, breadcrumbStructuredData, collectionBreadcrumbItems, collectionStructuredData, pageMetadata } from '../lib/seo';
 import ShopCatalog from './ShopCatalog';
 
 const validSorts = ['featured', 'newest', 'price-asc', 'price-desc', 'name'] as const;
@@ -42,6 +42,7 @@ export async function ShopScreen({
         description: listDescription,
         products: visible.map((product) => ({ slug: product.slug, name: product.name })),
       })} />
+      {copy && <JsonLd data={breadcrumbStructuredData(collectionBreadcrumbItems(copy.name, path))} />}
       <SiteHeader />
       <main className="shop-page">
         <section className="shop-intro shell">

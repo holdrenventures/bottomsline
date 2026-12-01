@@ -2,6 +2,19 @@ import { collectionFromParam, collectionSlug } from './collections.ts';
 
 const APEX_HOST = 'bottomslineclothing.com';
 
+// Retired Squarespace paths. The values are current storefront paths.
+// Add another row when an old slug should permanently move.
+const LEGACY_PATH_REDIRECTS: Record<string, string> = {
+  '/powerbottom-boys-funny-parody-t-shirt': '/products/powerbottom-boys',
+  '/princess-poppers-funny-t-shirt': '/products/princess-poppers',
+  '/two-hits-and-anything-fits-t-shirt': '/products/two-hits-and-anything-fits',
+  '/cart': '/bag',
+};
+
+function legacyStorefrontPath(path: string) {
+  return LEGACY_PATH_REDIRECTS[path] ?? LEGACY_PATH_REDIRECTS[path.toLowerCase()] ?? null;
+}
+
 export type CanonicalHostInput = {
   hostname: string;
   protocol: string;
@@ -34,6 +47,11 @@ export function storefrontPathRedirect(pathname: string, search: string): { path
   let changed = false;
   if (path.length > 1 && path.endsWith('/')) {
     path = path.replace(/\/+$/, '') || '/';
+    changed = true;
+  }
+  const legacy = legacyStorefrontPath(path);
+  if (legacy && legacy !== path) {
+    path = legacy;
     changed = true;
   }
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);

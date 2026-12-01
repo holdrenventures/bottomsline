@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Clothespin, ProductAnnotation, Shirt } from '../../BrandVisuals';
 import { getCatalogProducts, productPriceLabel } from '../../data/products';
 import { JsonLd } from '../../lib/JsonLd';
-import { notFoundMetadata, productPageMetadata, productStructuredData } from '../../lib/seo';
+import { breadcrumbStructuredData, notFoundMetadata, productBreadcrumbItems, productPageMetadata, productStructuredData } from '../../lib/seo';
 import SiteHeader from '../../SiteHeader';
 import { productDetailRows } from '../product-details';
 import { defaultHeroImage } from '../product-selection';
@@ -28,6 +28,7 @@ export default async function SupportLocalBottomsPage() {
   return (
     <>
       <JsonLd data={productStructuredData(product)} />
+      <JsonLd data={breadcrumbStructuredData(productBreadcrumbItems(product))} />
       <SiteHeader />
       <main className="product-page">
         <div className="shell product-back-row"><a href="/shop">← Back to the line</a><span>Community Outreach / 001</span></div>

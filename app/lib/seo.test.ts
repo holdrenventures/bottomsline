@@ -10,13 +10,23 @@ import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
   HOME_DESCRIPTION,
+  HOME_TITLE,
+  PRIVACY_DESCRIPTION,
+  PRIVACY_TITLE,
   SHOP_DESCRIPTION,
+  breadcrumbStructuredData,
   canonicalUrl,
+  collectionBreadcrumbItems,
   collectionStructuredData,
+  customShirtsStructuredData,
   homeStructuredData,
   notFoundMetadata,
+  pageMetadata,
   productAvailability,
+  productBreadcrumbItems,
+  productDocumentTitle,
   productMetaDescription,
+  productPageMetadata,
   productStructuredData,
   type ProductSeoSource,
 } from './seo.ts';
@@ -115,6 +125,16 @@ describe('canonical URLs', () => {
     assert.equal(storefrontPathRedirect('/shop', '?style=tee'), null);
     assert.deepEqual(storefrontPathRedirect('/shop', '?collection=nope'), { pathname: '/shop', search: '' });
     assert.deepEqual(storefrontPathRedirect('/products/ho-ho-hole/', '?size=L'), { pathname: '/products/ho-ho-hole', search: '?size=L' });
+  });
+
+  it('301s retired Squarespace slugs and the old cart path', () => {
+    assert.deepEqual(storefrontPathRedirect('/powerbottom-boys-funny-parody-t-shirt', ''), { pathname: '/products/powerbottom-boys', search: '' });
+    assert.deepEqual(storefrontPathRedirect('/princess-poppers-funny-t-shirt/', '?color=navy'), { pathname: '/products/princess-poppers', search: '?color=navy' });
+    assert.deepEqual(storefrontPathRedirect('/two-hits-and-anything-fits-t-shirt', ''), { pathname: '/products/two-hits-and-anything-fits', search: '' });
+    assert.deepEqual(storefrontPathRedirect('/cart', ''), { pathname: '/bag', search: '' });
+    assert.deepEqual(storefrontPathRedirect('/Cart/', '?code=hi'), { pathname: '/bag', search: '?code=hi' });
+    assert.equal(storefrontPathRedirect('/products/powerbottom-boys', ''), null);
+    assert.equal(storefrontPathRedirect('/bag', ''), null);
   });
 });
 
@@ -241,6 +261,71 @@ describe('product schema', () => {
     assert.equal(shop['@type'], 'CollectionPage');
     assert.equal(shop.url, 'https://bottomslineclothing.com/shop/pride');
     assert.equal(shop.mainEntity.itemListElement[0].url, 'https://bottomslineclothing.com/products/tn-pride-flag');
+  });
+
+  it('shortens long product titles without renaming the product', () => {
+    const cases = [
+      { slug: 'trans-rights-are-human-rights-trucker-hat', name: 'Trans Rights Are Human Rights Trucker Hat', title: 'Trans Rights Trucker Hat — Bottom’s Line' },
+      { slug: 'draco-malfoy-the-toxic-twink-of-hogwarts', name: 'Draco Malfoy: The Toxic Twink of Hogwarts', title: 'Toxic Twink Draco Tee — Bottom’s Line Clothing' },
+      { slug: 'hung-holiday-sweatshirt', name: 'Hung', title: 'Hung Holiday Sweatshirt — Bottom’s Line' },
+      { slug: 'bare', name: 'BARE', title: 'BARE Graphic Tee — Bottom’s Line Clothing' },
+      { slug: 'vers', name: 'Vers', title: 'Vers Graphic Tee — Bottom’s Line Clothing' },
+    ];
+    for (const item of cases) {
+      assert.equal(productDocumentTitle(item), item.title);
+      assert.ok(item.title.length <= 60, item.title);
+      const metadata = productPageMetadata(product(item), '$25.00');
+      assert.equal(metadata.title, item.title);
+      assert.equal(metadata.openGraph?.type, 'product');
+      assert.equal(productStructuredData(product(item)).name, item.name);
+      assert.equal(JSON.stringify(metadata).includes('aggregateRating'), false);
+      assert.equal(JSON.stringify(metadata).includes('review'), false);
+    }
+    const ordinary = productPageMetadata(product(), '$25.00');
+    assert.equal(ordinary.title, 'Support Local Bottoms — Bottom’s Line Clothing');
+    assert.equal(ordinary.openGraph?.type, 'product');
+    assert.equal(pageMetadata({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: '/' }).openGraph?.type, 'website');
+  });
+
+  it('describes the homepage, newsletter privacy page, and custom shirts without reviews', () => {
+    assert.equal(HOME_DESCRIPTION, 'Cheeky queer and gay pride apparel from Nashville. LGBTQ tees, tanks, hats, and sweatshirts for people who’d rather be honest than boring.');
+    const privacy = pageMetadata({
+      title: PRIVACY_TITLE,
+      description: PRIVACY_DESCRIPTION,
+      path: '/privacy',
+      index: false,
+    });
+    assert.equal(privacy.title, 'Newsletter Privacy — Bottom’s Line Clothing');
+    assert.equal(privacy.description, 'We use your optional birthday only to send a birthday offer. This page is not a full privacy policy.');
+    assert.equal(privacy.robots?.index, false);
+    assert.equal(privacy.robots?.follow, true);
+    assert.equal(privacy.alternates?.canonical, 'https://bottomslineclothing.com/privacy');
+    assert.equal(privacy.openGraph?.title, PRIVACY_TITLE);
+    assert.equal(privacy.openGraph?.description, PRIVACY_DESCRIPTION);
+    assert.equal(privacy.twitter?.title, PRIVACY_TITLE);
+    assert.equal(privacy.twitter?.description, PRIVACY_DESCRIPTION);
+
+    const custom = customShirtsStructuredData();
+    assert.equal(custom['@graph'][0]['@type'], 'WebPage');
+    assert.equal(custom['@graph'][0].name, 'Custom Pride Shirts — Nashville | Bottom’s Line');
+    assert.equal(custom['@graph'][1]['@type'], 'Service');
+    assert.equal(custom['@graph'][1].areaServed.name, 'Nashville');
+    assert.equal('aggregateRating' in custom['@graph'][1], false);
+    assert.equal('review' in custom['@graph'][1], false);
+  });
+
+  it('builds breadcrumb lists for a product and a collection', () => {
+    const productCrumbs = productBreadcrumbItems(product({ name: 'Hung', slug: 'hung-holiday-sweatshirt', collection: 'Holiday' }));
+    assert.deepEqual(productCrumbs.map((item) => item.name), ['Home', 'Shop', 'Holiday', 'Hung']);
+    const list = breadcrumbStructuredData(productCrumbs);
+    assert.equal(list['@type'], 'BreadcrumbList');
+    assert.equal(list.itemListElement[0].item, 'https://bottomslineclothing.com');
+    assert.equal(list.itemListElement[2].item, 'https://bottomslineclothing.com/shop/holiday');
+    assert.equal(list.itemListElement[3].name, 'Hung');
+    assert.equal(list.itemListElement[3].position, 4);
+    const collection = breadcrumbStructuredData(collectionBreadcrumbItems('Pride', '/shop/pride'));
+    assert.deepEqual(collection.itemListElement.map((item) => item.name), ['Home', 'Shop', 'Pride']);
+    assert.equal(collection.itemListElement[2].item, 'https://bottomslineclothing.com/shop/pride');
   });
 
   it('gives 404 pages their own title and no canonical', () => {

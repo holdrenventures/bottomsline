@@ -183,7 +183,7 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
           placeholder="615" onChange={e => {setAreaCode(e.target.value.replace(/[^0-9]/g, '')); setAdded(false);}} /></label>
       </fieldset>}
       <fieldset className="size-selector">
-        <legend><span>Choose a size</span><ProductGuide selectedStyle={style} availableStyles={styles} externalGuideUrl={product.sizeGuideUrl} /></legend>
+        <legend><span>Choose a size</span><ProductGuide selectedStyle={style} selectedGarment={selectedColor?.garment} availableStyles={styles} externalGuideUrl={product.sizeGuideUrl} /></legend>
         <div>
           {sizesForStyle.map((option) => (
             <button
@@ -230,3 +230,4 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
     </div>
   );
 }
+

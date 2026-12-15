@@ -13,6 +13,8 @@ import {
   HOME_TITLE,
   PRIVACY_DESCRIPTION,
   PRIVACY_TITLE,
+  RETURNS_DESCRIPTION,
+  RETURNS_TITLE,
   SHOP_DESCRIPTION,
   breadcrumbStructuredData,
   canonicalUrl,
@@ -31,7 +33,7 @@ import {
   type ProductSeoSource,
 } from './seo.ts';
 
-const descriptions = [HOME_DESCRIPTION, SHOP_DESCRIPTION, CUSTOM_DESCRIPTION, CUT_META_DESCRIPTION, BAG_DESCRIPTION, CHECKOUT_DESCRIPTION];
+const descriptions = [HOME_DESCRIPTION, SHOP_DESCRIPTION, CUSTOM_DESCRIPTION, CUT_META_DESCRIPTION, BAG_DESCRIPTION, CHECKOUT_DESCRIPTION, RETURNS_DESCRIPTION];
 
 function product(overrides: Partial<ProductSeoSource> = {}): ProductSeoSource {
   return {
@@ -152,9 +154,14 @@ describe('product schema', () => {
     assert.equal(data.offers.shippingDetails.name, 'Free shipping on orders of $60+');
     assert.equal(data.offers.shippingDetails.shippingRate.value, '0.00');
     assert.match(data.offers.shippingDetails.shippingRate.description, /\$60/);
-    assert.equal(data.offers.hasMerchantReturnPolicy.merchantReturnDays, 30);
-    assert.match(data.offers.hasMerchantReturnPolicy.description, /size swaps/i);
-    assert.equal(data.offers.hasMerchantReturnPolicy.returnFees, 'https://schema.org/FreeReturn');
+    assert.equal(data.offers.hasMerchantReturnPolicy.returnPolicyCategory, 'https://schema.org/MerchantReturnNotPermitted');
+    assert.equal(data.offers.hasMerchantReturnPolicy.merchantReturnLink, 'https://bottomslineclothing.com/returns');
+    assert.equal(data.offers.hasMerchantReturnPolicy.description, RETURNS_DESCRIPTION);
+    assert.equal('merchantReturnDays' in data.offers.hasMerchantReturnPolicy, false);
+    assert.equal('returnFees' in data.offers.hasMerchantReturnPolicy, false);
+    assert.equal('refundType' in data.offers.hasMerchantReturnPolicy, false);
+    assert.equal('returnMethod' in data.offers.hasMerchantReturnPolicy, false);
+    assert.doesNotMatch(JSON.stringify(data.offers.hasMerchantReturnPolicy), /swap|FreeReturn|ExchangeRefund/i);
     assert.deepEqual(data.image[0], 'https://res.cloudinary.com/bihiyho3/image/upload/example.png');
     assert.equal(data.image[1], 'https://bottomslineclothing.com/holiday-mockups/example.png');
     assert.equal('aggregateRating' in data, false);
@@ -304,6 +311,8 @@ describe('product schema', () => {
     assert.equal(privacy.openGraph?.description, PRIVACY_DESCRIPTION);
     assert.equal(privacy.twitter?.title, PRIVACY_TITLE);
     assert.equal(privacy.twitter?.description, PRIVACY_DESCRIPTION);
+    assert.equal(RETURNS_TITLE, 'Returns & exchanges — Bottom’s Line Clothing');
+    assert.equal(pageMetadata({ title: RETURNS_TITLE, description: RETURNS_DESCRIPTION, path: '/returns' }).alternates?.canonical, 'https://bottomslineclothing.com/returns');
 
     const custom = customShirtsStructuredData();
     assert.equal(custom['@graph'][0]['@type'], 'WebPage');

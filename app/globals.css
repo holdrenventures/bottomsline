@@ -256,6 +256,8 @@ footer .wordmark--footer span, .shop-footer .wordmark--footer span { color:var(-
 .purchase-bundle { margin:12px 0 0; color:#c8b6a7; font-family:Georgia,serif; font-size:14px; font-style:italic; }
 .purchase-note--success { color:var(--coral); }
 .purchase-shipping { margin:14px 0 0; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.6; letter-spacing:.3px; }
+.purchase-shipping a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
+.purchase-shipping a:hover { color:var(--coral); }
 .product-specs { margin-top:34px; border-top:1px solid var(--line); }
 .product-specs>div { display:grid; grid-template-columns:32px 82px 1fr; gap:14px; align-items:baseline; padding-block:14px; border-bottom:1px solid var(--line); }
 .product-specs__index { color:#595650; font-family:Georgia,serif; font-size:9px; font-style:italic; }
@@ -272,6 +274,10 @@ footer .wordmark--footer span, .shop-footer .wordmark--footer span { color:var(-
 .product-footer>div { display:flex; justify-content:space-between; align-items:end; }
 .product-footer a { text-transform:uppercase; font-size:9px; font-weight:900; letter-spacing:1.4px; }
 .product-footer a:hover { text-decoration:underline; }
+.returns { max-width:760px; }
+.returns h1 { margin:0 0 32px; font-size:clamp(48px,6.4vw,92px); }
+.returns__copy { display:grid; gap:22px; }
+.returns__copy p { margin:0; color:#d5d1ca; font-family:Georgia,'Times New Roman',serif; font-size:clamp(18px,1.7vw,22px); line-height:1.55; }
 
 /* SHOP — scalable catalog V1 */
 .shop-page { overflow:hidden; }

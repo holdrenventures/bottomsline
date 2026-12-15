@@ -42,6 +42,12 @@ Tracked migrations, in order:
     matches and an order-level Printful draft reference/state. Applied to the
     live Supabase project on 2026-11-25, before deploying the Orders Desk action.
 
+`20261215120000_order_partial_fulfillment.sql` is **not applied**. It widens
+`orders_fulfillment_status_check` with `partially_fulfilled` and adds a
+nullable `notes` text column on `public.orders`. Run it in the SQL editor
+after the Orders Desk change is merged. The desk already tolerates a missing
+`notes` column.
+
 Catalog data was loaded on 2026-09-21 from the Airtable workbook via a set of
 one-shot SQL scripts run in the Supabase SQL editor
 (`002_collections_products.sql` → 5 collections, 33 products, 44 links;

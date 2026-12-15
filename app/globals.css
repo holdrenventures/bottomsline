@@ -278,6 +278,8 @@ footer .wordmark--footer span, .shop-footer .wordmark--footer span { color:var(-
 .returns h1 { margin:0 0 32px; font-size:clamp(48px,6.4vw,92px); }
 .returns__copy { display:grid; gap:22px; }
 .returns__copy p { margin:0; color:#d5d1ca; font-family:Georgia,'Times New Roman',serif; font-size:clamp(18px,1.7vw,22px); line-height:1.55; }
+.returns__copy a { color:var(--paper); text-decoration:underline; text-underline-offset:3px; }
+.returns__copy a:hover { color:var(--coral); }
 
 /* SHOP — scalable catalog V1 */
 .shop-page { overflow:hidden; }

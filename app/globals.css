@@ -622,6 +622,7 @@ footer .wordmark--footer span, .shop-footer .wordmark--footer span { color:var(-
 .order-status--shipped { background:#acd7cf; }
 .order-status--delivered { background:#b8d7a8; }
 .order-status--cancelled { background:#c9c3b9; text-decoration:line-through; }
+.order-status--partially_fulfilled { background:#e7c4a8; }
 .order-summary { display:grid; grid-template-columns:1fr minmax(260px,.7fr); gap:40px; }
 .order-summary h3 { margin:6px 0 12px; }
 .order-summary p { margin-top:5px; color:#544f48; font-size:13px; line-height:1.35; }

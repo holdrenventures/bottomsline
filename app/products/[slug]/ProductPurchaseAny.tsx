@@ -225,7 +225,7 @@ export default function ProductPurchaseAny({ product }: { product: PurchaseProdu
               : 'Pick a size. Commitment looks good on you.'}
       </p>
       <p className="purchase-shipping">
-        Ships in {SHIPS_IN_BUSINESS_DAYS} business days. {isChristmasDeliveryWindow(now) && 'Order by Wed, Dec 16 for Christmas delivery. '}Free shipping on orders of $60 or more. Wrong size? We’ll swap it within 30 days.
+        Ships in {SHIPS_IN_BUSINESS_DAYS} business days. {isChristmasDeliveryWindow(now) && 'Order by Wed, Dec 16 for Christmas delivery. '}Free shipping on orders of $60 or more. Made to order. <a href="/returns">See our return policy.</a>
       </p>
     </div>
   );

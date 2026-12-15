@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { collectionPath } from './collections.ts';
 import { imageDimensions } from './delivery-images.ts';
 import { FREE_SHIPPING_MIN_CENTS } from './pricing.ts';
-import { SHIPS_IN_BUSINESS_DAYS, SIZE_SWAP_DAYS } from './promo.ts';
+import { SHIPS_IN_BUSINESS_DAYS } from './promo.ts';
 
 export const SITE_ORIGIN = 'https://bottomslineclothing.com';
 export const SITE_NAME = 'Bottom’s Line Clothing';
@@ -32,6 +32,9 @@ export const CHECKOUT_DESCRIPTION = 'Your Bottom’s Line order page. Payment co
 
 export const PRIVACY_TITLE = 'Newsletter Privacy — Bottom’s Line Clothing';
 export const PRIVACY_DESCRIPTION = 'We use your optional birthday only to send a birthday offer. This page is not a full privacy policy.';
+
+export const RETURNS_TITLE = 'Returns & exchanges — Bottom’s Line Clothing';
+export const RETURNS_DESCRIPTION = 'No returns or exchanges for a change of mind or the wrong size. Damaged, misprinted, or incorrect items: contact us within 14 days of delivery.';
 
 export type SeoVariant = {
   sku: string;
@@ -199,7 +202,7 @@ function productCategory(product: ProductSeoSource) {
   return [...new Set(names)].join(', ');
 }
 
-// Matches the banner and checkout rule: free shipping at $60+, free size swaps.
+// Free shipping at $60+ matches checkout. Change-of-mind and size returns are not offered.
 function offerPolicies() {
   const freeAt = (FREE_SHIPPING_MIN_CENTS / 100).toFixed(0);
   const days = SHIPS_IN_BUSINESS_DAYS.match(/\d+/g)?.map(Number) ?? [];
@@ -229,12 +232,9 @@ function offerPolicies() {
     hasMerchantReturnPolicy: {
       '@type': 'MerchantReturnPolicy',
       applicableCountry: 'US',
-      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-      merchantReturnDays: SIZE_SWAP_DAYS,
-      returnMethod: 'https://schema.org/ReturnByMail',
-      returnFees: 'https://schema.org/FreeReturn',
-      refundType: 'https://schema.org/ExchangeRefund',
-      description: `Free size swaps within ${SIZE_SWAP_DAYS} days.`,
+      returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+      merchantReturnLink: canonicalUrl('/returns'),
+      description: RETURNS_DESCRIPTION,
     },
   };
 }

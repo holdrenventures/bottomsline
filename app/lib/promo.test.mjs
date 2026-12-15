@@ -23,6 +23,8 @@ test('Christmas delivery language ends at midnight Central on Dec 17', () => {
   assert.equal(isChristmasDeliveryWindow(CHRISTMAS_DELIVERY_END), false);
   assert.equal(promoBanner(CHRISTMAS_DELIVERY_END - 1), CHRISTMAS_BANNER);
   assert.equal(promoBanner(CHRISTMAS_DELIVERY_END), AFTER_CHRISTMAS_CUTOFF_BANNER);
+  assert.equal(AFTER_CHRISTMAS_CUTOFF_BANNER, 'Free shipping on $60+');
+  assert.doesNotMatch(AFTER_CHRISTMAS_CUTOFF_BANNER, /swap|exchange/i);
 });
 
 test('expired Thanksgiving delivery promise disappears only after the cutoff', () => {
